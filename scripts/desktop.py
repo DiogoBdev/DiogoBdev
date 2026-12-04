@@ -45,12 +45,21 @@ def surgir(nome, inicio, fim=93):
             % (nome, inicio, inicio + 2.5, fim, fim + 4))
 
 
+def vidro(x, y, w, h, rx, ident):
+    """Vidro fosco do macOS: o wallpaper atrás, desfocado e recortado no formato da janela."""
+    return ('<clipPath id="%s"><rect x="%s" y="%s" width="%s" height="%s" rx="%s"/></clipPath>'
+            '<g clip-path="url(#%s)"><use href="#wpcena" filter="url(#vidro)"/></g>'
+            % (ident, x, y, w, h, rx, ident))
+
+
 def janela(x, y, w, h, titulo, c, conteudo, sombra=True):
-    """Janela macOS: barra de título com semáforo e conteúdo já posicionado em coordenadas absolutas."""
+    """Janela macOS translúcida: barra de título com semáforo e conteúdo em coordenadas absolutas."""
     return (
         '<g%s>' % (' filter="url(#sombra)"' if sombra else "")
-        + '<rect x="%d" y="%d" width="%d" height="%d" rx="12" fill="%s" stroke="%s"/>' % (x, y, w, h, c["janela"], c["borda"])
-        + '<path d="M%d %d a12 12 0 0 1 12 -12 h%d a12 12 0 0 1 12 12 v18 h-%d z" fill="%s"/>'
+        + vidro(x, y, w, h, 12, "vj%d_%d" % (x, y))
+        + '<rect x="%d" y="%d" width="%d" height="%d" rx="12" fill="%s" fill-opacity="%s" stroke="%s"/>'
+        % (x, y, w, h, c["janela"], c["opac_janela"], c["borda"])
+        + '<path d="M%d %d a12 12 0 0 1 12 -12 h%d a12 12 0 0 1 12 12 v18 h-%d z" fill="%s" fill-opacity=".55"/>'
         % (x, y + 12, w - 24, w, c["barra"])
         + '<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s"/>' % (x, y + 30, x + w, y + 30, c["borda"])
         + '<circle cx="%d" cy="%d" r="6" fill="#FF5F57"/>' % (x + 18, y + 15)
@@ -62,23 +71,32 @@ def janela(x, y, w, h, titulo, c, conteudo, sombra=True):
     )
 
 
+ONDAS = [
+    # caminho de cada onda, de trás para a frente
+    "M0 230 C 170 170, 330 290, 520 230 S 780 150, 860 190 V520 H0 Z",
+    "M0 320 C 210 260, 360 380, 570 315 S 790 250, 860 285 V520 H0 Z",
+    "M0 410 C 160 370, 390 455, 610 400 S 810 365, 860 385 V520 H0 Z",
+]
+CORES_WP = {
+    "escuro": (("#0A0F24", "#1B1446"), [("#3B2A8C", "#1E1B4B"), ("#0E7490", "#1E3A8A"), ("#7C3AED", "#312E81")]),
+    "claro": (("#DCEBFF", "#F3E8FF"), [("#C4B5FD", "#E9D5FF"), ("#67E8F9", "#BFDBFE"), ("#A78BFA", "#F5D0FE")]),
+}
+
+
 def wallpaper(t, c):
-    if t == "escuro":
-        g = ('<linearGradient id="wp" x1="0" y1="0" x2="1" y2="1">'
-             '<stop offset="0" stop-color="#071A2B"/><stop offset=".55" stop-color="#1B1440"/>'
-             '<stop offset="1" stop-color="#3A1868"/></linearGradient>')
-        bolhas = [("#8B5CF6", .55, 690, 120, 170), ("#22D3EE", .35, 140, 430, 190), ("#6D28D9", .45, 420, 300, 150)]
-    else:
-        g = ('<linearGradient id="wp" x1="0" y1="0" x2="1" y2="1">'
-             '<stop offset="0" stop-color="#DCEBFF"/><stop offset=".6" stop-color="#EDE4FF"/>'
-             '<stop offset="1" stop-color="#F9E8FF"/></linearGradient>')
-        bolhas = [("#A78BFA", .45, 690, 120, 170), ("#67E8F9", .45, 140, 430, 190), ("#C4B5FD", .45, 420, 300, 150)]
-    corpo = '<rect width="%d" height="%d" rx="16" fill="url(#wp)"/>' % (L, A)
-    corpo += '<g filter="url(#desfoque)">'
-    for i, (cor, op, cx, cy, r) in enumerate(bolhas):
-        corpo += '<circle class="bolha b%d" cx="%d" cy="%d" r="%d" fill="%s" opacity="%s"/>' % (i, cx, cy, r, cor, op)
-    corpo += "</g>"
-    return g, corpo
+    """Wallpaper em ondas, no estilo dos papéis de parede recentes do macOS. Fica em <defs> com
+    id wpcena, para ser usado na tela e, desfocado, atrás das janelas (vidro fosco)."""
+    ceu, ondas = CORES_WP[t]
+    g = ('<linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/>'
+         '<stop offset="1" stop-color="%s"/></linearGradient>' % ceu)
+    for i, (c1, c2) in enumerate(ondas):
+        g += ('<linearGradient id="og%d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="%s"/>'
+              '<stop offset="1" stop-color="%s"/></linearGradient>' % (i, c1, c2))
+    g += '<g id="wpcena"><rect width="%d" height="%d" fill="url(#ceu)"/>' % (L, A)
+    for i, d in enumerate(ONDAS):
+        g += '<path class="onda-wp" d="%s" fill="url(#og%d)" opacity=".92"/>' % (d, i)
+    g += "</g>"
+    return g, '<use href="#wpcena"/>'
 
 
 def menu(c, t):
@@ -161,7 +179,24 @@ def crew(c):
         s += texto(x + 28, cy + 32, cit, 11.5, "tx", w - 52, extra=' font-style="italic"')
         s += "</g>"
         cy += 44
-    return janela(x, y, w, h, "crew — reunião comercial", c, s)
+    return '<g class="zoom">' + janela(x, y, w, h, "crew — reunião comercial", c, s) + "</g>"
+
+
+def notificacao(c, t):
+    """Banner de notificação do macOS, no canto superior direito."""
+    x, y, w, h = L - 338, 34, 322, 66
+    fundo = "#FFFFFF" if t == "claro" else "#2A2B31"
+    s = '<g class="notificacao"><g filter="url(#sombra)">'
+    s += vidro(x, y, w, h, 16, "vnotif")
+    s += ('<rect x="%d" y="%d" width="%d" height="%d" rx="16" fill="%s" fill-opacity=".72" stroke="%s" stroke-opacity=".7"/>'
+          % (x, y, w, h, fundo, c["borda"]))
+    s += "</g>"
+    s += icone("telefone", x + 12, y + 14, c)
+    s += texto(x + 62, y + 26, "Apollo", 13, "tx", 120, extra=' font-weight="700"')
+    s += texto(x + w - 14, y + 26, "agora", 11, "t2", 50, extra=' text-anchor="end"')
+    s += texto(x + 62, y + 45, "Morador do 82 autorizou a entrega", 12.5, "tx", 240)
+    s += "</g>"
+    return s
 
 
 def icone(nome, x, y, c):
@@ -199,10 +234,13 @@ def dock(c, t):
     x0 = (L - w) / 2.0
     y = 450
     fundo = "#FFFFFF" if t == "claro" else "#1E1F24"
-    s = '<rect x="%.1f" y="%d" width="%d" height="56" rx="16" fill="%s" opacity=".55" stroke="%s" stroke-opacity=".6"/>' % (x0, y, w, fundo, c["borda"])
+    s = vidro("%.1f" % x0, y, w, 56, 16, "vdock")
+    s += ('<rect x="%.1f" y="%d" width="%d" height="56" rx="16" fill="%s" fill-opacity=".35" stroke="%s" stroke-opacity=".6"/>'
+          % (x0, y, w, fundo, c["borda"]))
     for i, nome in enumerate(DOCK):
         ix = x0 + 12 + i * 46
-        s += '<g class="icone">' + icone(nome, int(ix), y + 7, c) + "</g>"
+        classe = "icone quica" if nome == "telefone" else "icone"
+        s += '<g class="%s">' % classe + icone(nome, int(ix), y + 7, c) + "</g>"
         if nome in ("claude", "telefone"):
             s += '<circle cx="%.1f" cy="%d" r="2" fill="%s"/>' % (ix + 19, y + 51, c["texto"])
     return s
@@ -212,6 +250,8 @@ def cena(t):
     del TEXTOS[:]
     c = dict(tema.PALETA[t])
     c["fundo2"] = "#16171B" if t == "escuro" else "#F6F7F9"
+    c["opac_janela"] = ".80" if t == "escuro" else ".74"
+    ix_claude = (L - (len(DOCK) * 46 + 16)) / 2.0 + 12 + DOCK.index("claude") * 46 + 19
 
     estilo = (
         ".s{font-family:%s}.m{font-family:%s}" % (tema.SANS, tema.MONO)
@@ -224,18 +264,26 @@ def cena(t):
         + "@keyframes onda{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1.6)}}"
         + ".pulso{animation:pulso 1.4s ease-in-out infinite}@keyframes pulso{50%{opacity:.25}}"
         + ".progresso{transform-box:fill-box;transform-origin:left;animation:prog %ds linear infinite}" % CICLO
-        + "@keyframes prog{0%%,%.0f%%{transform:scaleX(0)}%.0f%%,100%%{transform:scaleX(1)}}" % (40, 88)
-        + ".bolha{animation:flutua 18s ease-in-out infinite alternate}.b1{animation-delay:-6s}.b2{animation-delay:-12s}"
-        + "@keyframes flutua{to{transform:translate(30px,-20px)}}"
+        + "@keyframes prog{0%%,%.0f%%{transform:scaleX(0)}%.0f%%,100%%{transform:scaleX(1)}}" % (52, 88)
+        + ".quica{animation:quica %ds ease-in-out infinite}" % CICLO
+        + "@keyframes quica{0%,12%,100%{transform:translateY(0)}2%{transform:translateY(-16px)}4%{transform:translateY(0)}"
+          "6%{transform:translateY(-10px)}8%{transform:translateY(0)}10%{transform:translateY(-4px)}}"
+        + ".notificacao{animation:notifica %ds cubic-bezier(.2,.8,.2,1) infinite}" % CICLO
+        + "@keyframes notifica{0%,43%{transform:translateX(360px);opacity:0}47%,72%{transform:translateX(0);opacity:1}"
+          "76%,100%{transform:translateX(360px);opacity:0}}"
+        + ".zoom{transform-box:view-box;transform-origin:%.1fpx 476px;animation:zoom %ds cubic-bezier(.2,.8,.2,1) infinite}"
+        % (ix_claude, CICLO)
+        + "@keyframes zoom{0%,46%{transform:scale(.04);opacity:0}52%,92%{transform:scale(1);opacity:1}"
+          "97%,100%{transform:scale(.04);opacity:0}}"
         + "".join(surgir("t%d" % i, 2 + i * 6.5) for i in range(len(TERMINAL) + 1))
-        + "".join(surgir("c%d" % i, 45 + i * 13) for i in range(len(CARDS)))
-        + "@media (prefers-reduced-motion:reduce){.ln,.card{animation:none;opacity:1}.onda,.bolha,.progresso,.pulso,.cursor{animation:none}}"
+        + "".join(surgir("c%d" % i, 56 + i * 9) for i in range(len(CARDS)))
+        + "@media (prefers-reduced-motion:reduce){.ln,.card{animation:none;opacity:1}.onda,.progresso,.pulso,.cursor,.quica,.zoom{animation:none}.notificacao{display:none}}"
     )
 
     defs_wp, corpo_wp = wallpaper(t, c)
     defs = (
         "<defs>" + defs_wp
-        + '<filter id="desfoque" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>'
+        + '<filter id="vidro" x="0" y="0" width="100%" height="100%"><feGaussianBlur stdDeviation="22" edgeMode="duplicate"/></filter>'
         + '<filter id="sombra" x="-10%%" y="-10%%" width="120%%" height="130%%"><feDropShadow dx="0" dy="10" stdDeviation="12" '
           'flood-color="#000000" flood-opacity="%s"/></filter>' % (".45" if t == "escuro" else ".18")
         + '<linearGradient id="ondagrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="%s"/>'
@@ -246,9 +294,9 @@ def cena(t):
         + "</defs>"
     )
     corpo = (defs + '<g clip-path="url(#tela)">' + corpo_wp + menu(c, t)
-             + terminal(c) + sobre(c) + crew(c) + dock(c, t) + "</g>")
+             + terminal(c) + sobre(c) + crew(c) + dock(c, t) + notificacao(c, t) + "</g>")
     titulo = ("Área de trabalho do macOS: terminal com o Apollo atendendo um interfone, "
-              "janela Sobre o Diogo e uma Crew de agentes analisando uma reunião")
+              "janela Sobre o Diogo, uma Crew de agentes analisando uma reunião e uma notificação do Apollo")
     return tema.svg(L, A, corpo, estilo, titulo)
 
 

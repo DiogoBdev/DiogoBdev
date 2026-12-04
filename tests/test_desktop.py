@@ -38,6 +38,37 @@ class TestDesktop(unittest.TestCase):
             with open(os.path.join("assets", n), encoding="utf-8") as f:
                 tema.validar(f.read())
 
+    def test_notificacao_do_macos(self):
+        for t in ("escuro", "claro"):
+            s = desktop.cena(t)
+            self.assertIn('class="notificacao"', s)
+            self.assertIn("Morador do 82 autorizou a entrega", s)
+            self.assertIn("@keyframes notifica", s)
+
+    def test_icone_do_dock_quica(self):
+        s = desktop.cena("escuro")
+        self.assertIn('class="icone quica"', s)
+        self.assertIn("@keyframes quica", s)
+
+    def test_janela_abre_com_zoom_do_dock(self):
+        s = desktop.cena("escuro")
+        self.assertIn('class="zoom"', s)
+        self.assertIn("@keyframes zoom", s)
+        self.assertIn("transform-box:view-box", s)
+
+    def test_janelas_translucidas(self):
+        for t in ("escuro", "claro"):
+            s = desktop.cena(t)
+            self.assertIn('id="vidro"', s)
+            self.assertGreaterEqual(s.count('filter="url(#vidro)"'), 4)
+            self.assertIn('fill-opacity=', s)
+
+    def test_wallpaper_em_ondas_sem_bolhas(self):
+        for t in ("escuro", "claro"):
+            s = desktop.cena(t)
+            self.assertGreaterEqual(s.count('class="onda-wp'), 3)
+            self.assertNotIn("bolha", s)
+
 
 if __name__ == "__main__":
     unittest.main()
