@@ -39,18 +39,17 @@ class TestReadme(unittest.TestCase):
         texto = re.sub(r"<[^>]+>", "", texto)
         self.assertLessEqual(len(texto.split()), 180)
 
-    def test_projeto_em_uma_linha(self):
-        secao = README.split("## Projetos em destaque")[1].split("##")[0]
-        for linha in secao.strip().splitlines():
-            if linha.startswith("- "):
-                self.assertLessEqual(len(linha.split()), 14, linha)
-
     def test_sem_secao_repetida(self):
         self.assertNotIn("O que eu construo", README)
 
-    def test_iphone_ao_lado_dos_projetos(self):
+    def test_painel_de_projetos_sem_lista_solta(self):
         secao = README.split("## Projetos em destaque")[1].split("##")[0]
-        self.assertRegex(secao, r'<img[^>]+align="right"[^>]+src="\./assets/iphone\.svg"')
+        self.assertIn('srcset="./assets/projetos-dark.svg"', secao)
+        self.assertIn('src="./assets/projetos-light.svg"', secao)
+        self.assertNotIn('align="right"', README)
+        self.assertNotRegex(secao, r"(?m)^- \*\*")
+        for nome in ("Apollo", "Talos", "Wall-e", "Nids", "Bufunfai"):
+            self.assertIn(nome, secao)
 
     def test_sem_sequencia(self):
         self.assertNotIn("sequência", README.lower())
