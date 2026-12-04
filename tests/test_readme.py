@@ -34,6 +34,17 @@ class TestReadme(unittest.TestCase):
         for s in ("O que eu construo para você", "Projetos em destaque", "Bora conversar?"):
             self.assertIn(s, README)
 
+    def test_texto_enxuto(self):
+        texto = re.sub(r"<!--.*?-->", "", README, flags=re.S)
+        texto = re.sub(r"<[^>]+>", "", texto)
+        self.assertLessEqual(len(texto.split()), 180)
+
+    def test_projeto_em_uma_linha(self):
+        secao = README.split("## Projetos em destaque")[1].split("##")[0]
+        for linha in secao.strip().splitlines():
+            if linha.startswith("- "):
+                self.assertLessEqual(len(linha.split()), 14, linha)
+
     def test_sem_sequencia(self):
         self.assertNotIn("sequência", README.lower())
 
