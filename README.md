@@ -2,8 +2,9 @@
   README do perfil do Diogo Barros, no estilo de uma área de trabalho do macOS.
   As imagens de assets/ saem dos scripts de scripts/ (só Python, sem dependências):
     desktop.py        desenha a cena do topo, clara e escura (rode depois de mudar os textos)
+    iphone.py         desenha o iPhone com o carrossel dos projetos
     botoes.py         desenha os botões de contato
-    gerar_tudo.py     roda os dois desenhos de uma vez
+    gerar_tudo.py     roda todos os desenhos de uma vez
   Testes: python3 -m unittest discover -s tests
 -->
 <div align="center">
@@ -29,14 +30,9 @@
 
 Desenvolvedor backend (Node.js e PHP) que hoje coloca agentes de IA para trabalhar em processos reais: telefone, vendas e atendimento.
 
-## O que eu construo para você
-
-- Agentes de voz que atendem ligações
-- Agentes que analisam reuniões e documentos
-- Atendentes no Telegram e WhatsApp
-- Automações com Claude e MCP
-
 ## Projetos em destaque
+
+<img align="right" width="250" src="./assets/iphone.svg" alt="iPhone passando pelas telas dos projetos: Apollo atendendo o interfone, Talos com insights de uma reunião, Wall-e conversando no chat, Nids com os corretores simulados e Bufunfai anotando um gasto" />
 
 - **Apollo** · portaria por voz com 5 agentes de IA
 - **Talos** · análise de reuniões de vendas com IA

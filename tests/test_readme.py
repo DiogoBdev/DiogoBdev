@@ -31,7 +31,7 @@ class TestReadme(unittest.TestCase):
         self.assertIn("mailto:diogofbarros@icloud.com", README)
 
     def test_secoes(self):
-        for s in ("O que eu construo para você", "Projetos em destaque", "Bora conversar?"):
+        for s in ("Projetos em destaque", "Bora conversar?"):
             self.assertIn(s, README)
 
     def test_texto_enxuto(self):
@@ -44,6 +44,13 @@ class TestReadme(unittest.TestCase):
         for linha in secao.strip().splitlines():
             if linha.startswith("- "):
                 self.assertLessEqual(len(linha.split()), 14, linha)
+
+    def test_sem_secao_repetida(self):
+        self.assertNotIn("O que eu construo", README)
+
+    def test_iphone_ao_lado_dos_projetos(self):
+        secao = README.split("## Projetos em destaque")[1].split("##")[0]
+        self.assertRegex(secao, r'<img[^>]+align="right"[^>]+src="\./assets/iphone\.svg"')
 
     def test_sem_sequencia(self):
         self.assertNotIn("sequência", README.lower())
