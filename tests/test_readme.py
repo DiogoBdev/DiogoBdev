@@ -18,7 +18,7 @@ class TestReadme(unittest.TestCase):
 
     def test_assets_existem(self):
         caminhos = re.findall(r'(?:src|srcset)="\./([^"]+)"', README)
-        self.assertGreaterEqual(len(caminhos), 6)
+        self.assertGreaterEqual(len(caminhos), 5)
         for c in caminhos:
             self.assertTrue(os.path.exists(os.path.join(RAIZ, c)), c)
 

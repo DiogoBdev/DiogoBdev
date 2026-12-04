@@ -3,10 +3,7 @@
   As imagens de assets/ saem dos scripts de scripts/ (só Python, sem dependências):
     desktop.py        desenha a cena do topo, clara e escura (rode depois de mudar os textos)
     botoes.py         desenha os botões de contato
-    contribuicoes.py  busca as contribuições pela API do GitHub
-    grafico.py        desenha o gráfico de contribuições
-    gerar_tudo.py     roda os três desenhos de uma vez
-  O gráfico é atualizado todo dia pelo workflow .github/workflows/atualizar-grafico.yml.
+    gerar_tudo.py     roda os dois desenhos de uma vez
   Testes: python3 -m unittest discover -s tests
 -->
 <div align="center">
@@ -66,16 +63,3 @@ Também contribuo com o [Whis](https://github.com/bielvelozo/whis), um assistent
 Tem um processo que um agente poderia fazer? Atendimento, triagem, análise de reuniões, ligações? **Me chama** e eu te digo, sem compromisso, se dá para automatizar e quanto custaria para rodar.
 
 <a href="https://www.linkedin.com/in/dbarroos">LinkedIn</a> · <a href="mailto:diogofbarros@icloud.com">diogofbarros@icloud.com</a>
-
-<div align="center">
-
-<br />
-
-<!-- gráfico de contribuições, atualizado pelo workflow diário -->
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/contrib-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="./assets/contrib-light.svg" />
-  <img src="./assets/contrib-light.svg" width="860" alt="Gráfico de contribuições no GitHub nos últimos 12 meses, com o total e o dia da semana mais ativo" />
-</picture>
-
-</div>
